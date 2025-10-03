@@ -1,0 +1,138 @@
+# Blaxel Provider Manifest
+# Note: Limited public documentation available, specs based on computesdk integration
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: blaxel
+  displayName: Blaxel
+  version: 1.0.0
+  description: Cloud-based code execution environment
+  website: https://blaxel.com
+  documentation: https://blaxel.com/docs
+  contact:
+    email: support@blaxel.com
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - python
+        - node
+        - bash
+      streaming: false
+      timeout_max: 600  # 10 minutes
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+      max_size_gb: 10
+      persistent: false
+
+    terminal:
+      pty: false
+      resize: false
+      protocols:
+        - http
+
+    network:
+      port_expose: true
+      vpn: false
+      egress: true
+      bandwidth_mbps: 500
+
+    compute:
+      cpu:
+        min_cores: 0.25
+        max_cores: 4
+        architecture: [x86_64]
+      memory:
+        min_gb: 0.256
+        max_gb: 8
+      disk:
+        min_gb: 0.5
+        max_gb: 10
+        type: [ssd]
+      gpu:
+        available: false
+
+  pricing:
+    model: per_execution
+    currency: USD
+    rates:
+      execution_base: 0.0001
+      cpu_hour: 0.04
+      memory_gb_hour: 0.005
+    free_tier:
+      executions_per_month: 1000
+      cpu_hours_per_month: 10
+
+  sla:
+    availability: 99.0
+    latency:
+      cold_start_p50: 500
+      cold_start_p99: 2000
+      warm_start_p50: 50
+      warm_start_p99: 200
+    support:
+      response_time_hours: 48
+      channels: [email]
+
+  regions:
+    - us-east-1
+    - eu-west-1
+
+  compliance:
+    certifications: []
+    data_residency: false
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 10
+    max_total_cpu_cores: 20
+    max_total_memory_gb: 40
+    rate_limits:
+      requests_per_minute: 100
+      sandboxes_created_per_hour: 200
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://api.blaxel.com
+      api_version: v1
+    sdks:
+      - language: typescript
+        package: blaxel
+        version: 1.0.0
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: false
+    logging:
+      structured_json: true
+      log_levels: [info, error]
+      retention_days: 3
+    tracing:
+      opentelemetry: false
+
+  features:
+    snapshots:
+      supported: false
+    templates:
+      supported: true
+      custom_templates: false
+    autoscaling:
+      supported: true
+      min_instances: 0
+      max_instances: 100
+    warm_pools:
+      supported: false

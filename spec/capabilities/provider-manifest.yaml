@@ -1,0 +1,250 @@
+# Provider Capability Manifest Schema
+# This file defines how providers declare their capabilities to OpenRuntime
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  # Unique provider identifier (lowercase, alphanumeric + hyphens)
+  name: string
+  # Human-readable display name
+  displayName: string
+  # Provider version (semver)
+  version: string
+  # Provider description
+  description: string
+  # Provider website
+  website: string
+  # Provider documentation
+  documentation: string
+  # Contact information
+  contact:
+    email: string
+    slack: string
+    discord: string
+
+spec:
+  # Supported capabilities
+  capabilities:
+    # Execution capabilities
+    execution:
+      # Supported runtimes
+      runtimes:
+        - python
+        - node
+        - bash
+        - ruby
+        - rust
+        - go
+        - java
+        - deno
+      # Streaming output support
+      streaming: boolean
+      # Maximum execution timeout (seconds)
+      timeout_max: integer
+      # Background job support
+      background_jobs: boolean
+
+    # Filesystem capabilities
+    filesystem:
+      # Supported operations
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+        - watch    # Watch for file changes
+        - snapshot # Create filesystem snapshots
+      # Maximum filesystem size (GB)
+      max_size_gb: number
+      # Persistent storage support
+      persistent: boolean
+
+    # Terminal capabilities
+    terminal:
+      # PTY (pseudo-terminal) support
+      pty: boolean
+      # Terminal resize support
+      resize: boolean
+      # Supported protocols
+      protocols:
+        - websocket
+        - http
+
+    # Network capabilities
+    network:
+      # Port exposure
+      port_expose: boolean
+      # VPN/private network support
+      vpn: boolean
+      # Egress traffic allowed
+      egress: boolean
+      # Maximum bandwidth (Mbps)
+      bandwidth_mbps: number
+
+    # Compute resources
+    compute:
+      # CPU
+      cpu:
+        min_cores: number
+        max_cores: number
+        architecture: [x86_64, arm64]
+
+      # Memory
+      memory:
+        min_gb: number
+        max_gb: number
+
+      # Disk
+      disk:
+        min_gb: number
+        max_gb: number
+        type: [ssd, hdd, nvme]
+
+      # GPU (optional)
+      gpu:
+        available: boolean
+        types: [nvidia-t4, nvidia-a100, nvidia-h100, amd-mi250]
+        min_memory_gb: number
+        max_memory_gb: number
+
+  # Pricing model
+  pricing:
+    # Billing model
+    model: [per_second, per_minute, per_hour, per_execution, per_token]
+
+    # Currency
+    currency: USD
+
+    # Rates (in specified currency)
+    rates:
+      cpu_core_hour: number
+      memory_gb_hour: number
+      storage_gb_month: number
+      gpu_hour: number
+      execution_base: number
+      egress_gb: number
+
+    # Free tier (optional)
+    free_tier:
+      cpu_hours_per_month: number
+      executions_per_month: number
+      storage_gb: number
+
+  # Service Level Agreement
+  sla:
+    # Uptime guarantee (percentage)
+    availability: number  # e.g., 99.9
+
+    # Latency guarantees (milliseconds)
+    latency:
+      cold_start_p50: number
+      cold_start_p99: number
+      warm_start_p50: number
+      warm_start_p99: number
+
+    # Support SLA
+    support:
+      response_time_hours: number
+      channels: [email, slack, discord, phone]
+
+  # Geographical availability
+  regions:
+    - us-east-1
+    - us-west-2
+    - eu-west-1
+    - eu-central-1
+    - ap-southeast-1
+    - ap-northeast-1
+
+  # Compliance & Security
+  compliance:
+    certifications:
+      - SOC2
+      - ISO27001
+      - HIPAA
+      - PCI-DSS
+    data_residency: boolean
+    encryption_at_rest: boolean
+    encryption_in_transit: boolean
+
+  # Limits and quotas
+  limits:
+    # Per-account limits
+    max_concurrent_sandboxes: integer
+    max_total_cpu_cores: integer
+    max_total_memory_gb: number
+
+    # Rate limits
+    rate_limits:
+      requests_per_minute: integer
+      sandboxes_created_per_hour: integer
+
+  # Integration requirements
+  integration:
+    # Authentication method
+    auth:
+      type: [api_key, oauth2, mtls]
+      # For OAuth2
+      oauth2:
+        authorization_url: string
+        token_url: string
+        scopes: [string]
+
+    # API endpoint
+    endpoint:
+      base_url: string
+      api_version: string
+
+    # SDK availability
+    sdks:
+      - language: python
+        package: string
+        version: string
+      - language: typescript
+        package: string
+        version: string
+
+  # Observability support
+  observability:
+    # Metrics export
+    metrics:
+      prometheus: boolean
+      opentelemetry: boolean
+      custom_endpoint: string
+
+    # Logging
+    logging:
+      structured_json: boolean
+      log_levels: [debug, info, warn, error]
+      retention_days: integer
+
+    # Tracing
+    tracing:
+      opentelemetry: boolean
+      jaeger: boolean
+      zipkin: boolean
+
+  # Advanced features
+  features:
+    # Snapshot and restore
+    snapshots:
+      supported: boolean
+      max_snapshots_per_sandbox: integer
+
+    # Templates/blueprints
+    templates:
+      supported: boolean
+      custom_templates: boolean
+
+    # Auto-scaling
+    autoscaling:
+      supported: boolean
+      min_instances: integer
+      max_instances: integer
+
+    # Warm pools
+    warm_pools:
+      supported: boolean
+      min_warm_instances: integer

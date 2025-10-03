@@ -1,0 +1,132 @@
+# Morph Provider Manifest
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: morph
+  displayName: Morph
+  version: 1.0.0
+  description: Browser-based sandbox environment for secure code execution
+  website: https://morph.so
+  documentation: https://morph.so/docs
+  contact:
+    email: support@morph.so
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - python
+        - node
+        - bash
+      streaming: false
+      timeout_max: 300  # 5 minutes default TTL
+      background_jobs: false
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - list
+      max_size_gb: 1  # Limited browser-based storage
+      persistent: false  # Ephemeral
+
+    terminal:
+      pty: false
+      resize: false
+      protocols:
+        - http
+
+    network:
+      port_expose: false  # Browser-based limitations
+      vpn: false
+      egress: true  # Limited outbound
+      bandwidth_mbps: 100
+
+    compute:
+      cpu:
+        min_cores: 0.1
+        max_cores: 2
+        architecture: [x86_64]
+      memory:
+        min_gb: 0.128
+        max_gb: 2
+      disk:
+        min_gb: 0.1
+        max_gb: 1
+        type: [browser]  # Browser-based storage
+      gpu:
+        available: false
+
+  pricing:
+    model: free  # Browser-based, free tier
+    currency: USD
+    rates:
+      execution_base: 0.0
+    free_tier:
+      executions_per_month: unlimited
+
+  sla:
+    availability: 95.0  # Lower SLA for free tier
+    latency:
+      cold_start_p50: 1000
+      cold_start_p99: 3000
+      warm_start_p50: 100
+      warm_start_p99: 500
+    support:
+      response_time_hours: 48
+      channels: [email, community]
+
+  regions:
+    - browser  # Client-side execution
+
+  compliance:
+    certifications: []
+    data_residency: false
+    encryption_at_rest: false
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 5  # Browser limitations
+    max_total_cpu_cores: 4
+    max_total_memory_gb: 4
+    rate_limits:
+      requests_per_minute: 60
+      sandboxes_created_per_hour: 100
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://api.morph.so
+      api_version: v1
+    sdks:
+      - language: python
+        package: morph-python
+        version: 0.1.0
+      - language: typescript
+        package: '@morph/sdk'
+        version: 0.1.0
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: false
+    logging:
+      structured_json: false
+      log_levels: [info, error]
+      retention_days: 1
+    tracing:
+      opentelemetry: false
+
+  features:
+    snapshots:
+      supported: false
+    templates:
+      supported: false
+      custom_templates: false
+    autoscaling:
+      supported: false
+    warm_pools:
+      supported: false

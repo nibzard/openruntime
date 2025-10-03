@@ -1,0 +1,148 @@
+# Vercel Sandbox Provider Manifest
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: vercel
+  displayName: Vercel Sandboxes
+  version: 1.0.0
+  description: Secure execution environments for frontend and serverless functions
+  website: https://vercel.com
+  documentation: https://vercel.com/docs/functions/edge-functions/edge-runtime
+  contact:
+    email: support@vercel.com
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - node
+        - python
+        - bash
+      streaming: true  # Native streaming support
+      timeout_max: 900  # 15 minutes
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+      max_size_gb: 10
+      persistent: false  # Ephemeral by default
+
+    terminal:
+      pty: false
+      resize: false
+      protocols:
+        - http
+
+    network:
+      port_expose: true
+      vpn: false
+      egress: true
+      bandwidth_mbps: 5000
+
+    compute:
+      cpu:
+        min_cores: 0.1
+        max_cores: 4
+        architecture: [x86_64]
+      memory:
+        min_gb: 0.256
+        max_gb: 3
+      disk:
+        min_gb: 0.512
+        max_gb: 10
+        type: [ssd]
+      gpu:
+        available: false
+
+  pricing:
+    model: per_execution
+    currency: USD
+    rates:
+      execution_base: 0.00000020  # $0.20 per million requests
+      cpu_gb_hour: 0.18
+      egress_gb: 0.12
+    free_tier:
+      executions_per_month: 1000000  # Very generous free tier
+      cpu_gb_hours_per_month: 100
+      egress_gb: 100
+
+  sla:
+    availability: 99.99
+    latency:
+      cold_start_p50: 100
+      cold_start_p99: 500
+      warm_start_p50: 10
+      warm_start_p99: 50
+    support:
+      response_time_hours: 24
+      channels: [email, discord, community]
+
+  regions:
+    - us-east-1
+    - us-west-2
+    - eu-west-1
+    - eu-central-1
+    - ap-southeast-1
+    - ap-northeast-1
+
+  compliance:
+    certifications:
+      - SOC2
+      - ISO27001
+    data_residency: true
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 200
+    max_total_cpu_cores: 100
+    max_total_memory_gb: 200
+    rate_limits:
+      requests_per_minute: 600
+      sandboxes_created_per_hour: 1000
+
+  integration:
+    auth:
+      type: oauth2
+      oauth2:
+        authorization_url: https://vercel.com/oauth/authorize
+        token_url: https://vercel.com/oauth/token
+        scopes: [sandbox:read, sandbox:write]
+    endpoint:
+      base_url: https://api.vercel.com
+      api_version: v1
+    sdks:
+      - language: typescript
+        package: '@vercel/sandbox'
+        version: 1.0.0
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: true
+    logging:
+      structured_json: true
+      log_levels: [debug, info, warn, error]
+      retention_days: 14
+    tracing:
+      opentelemetry: true
+
+  features:
+    snapshots:
+      supported: false
+    templates:
+      supported: true
+      custom_templates: false
+    autoscaling:
+      supported: true
+      min_instances: 0
+      max_instances: 1000
+    warm_pools:
+      supported: false

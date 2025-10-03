@@ -1,0 +1,145 @@
+# Daytona Provider Manifest
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: daytona
+  displayName: Daytona
+  version: 1.0.0
+  description: Standardized development environments for cloud workloads
+  website: https://daytona.io
+  documentation: https://daytona.io/docs
+  contact:
+    email: support@daytona.io
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - python
+        - node
+        - bash
+        - ruby
+        - rust
+        - go
+        - java
+      streaming: false
+      timeout_max: 7200  # 2 hours
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+      max_size_gb: 100
+      persistent: true
+
+    terminal:
+      pty: true
+      resize: true
+      protocols:
+        - websocket
+
+    network:
+      port_expose: true
+      vpn: true  # Daytona supports VPN connections
+      egress: true
+      bandwidth_mbps: 1000
+
+    compute:
+      cpu:
+        min_cores: 0.5
+        max_cores: 32
+        architecture: [x86_64, arm64]
+      memory:
+        min_gb: 0.5
+        max_gb: 128
+      disk:
+        min_gb: 10
+        max_gb: 100
+        type: [ssd]
+      gpu:
+        available: false
+
+  pricing:
+    model: per_hour
+    currency: USD
+    rates:
+      cpu_core_hour: 0.04
+      memory_gb_hour: 0.005
+      storage_gb_month: 0.08
+    free_tier:
+      cpu_hours_per_month: 100
+      storage_gb: 20
+
+  sla:
+    availability: 99.5
+    latency:
+      cold_start_p50: 3000
+      cold_start_p99: 10000
+      warm_start_p50: 100
+      warm_start_p99: 500
+    support:
+      response_time_hours: 24
+      channels: [email, slack]
+
+  regions:
+    - us-east-1
+    - eu-west-1
+
+  compliance:
+    certifications:
+      - SOC2
+    data_residency: true
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 50
+    max_total_cpu_cores: 200
+    max_total_memory_gb: 512
+    rate_limits:
+      requests_per_minute: 120
+      sandboxes_created_per_hour: 100
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://api.daytona.io
+      api_version: v1
+    sdks:
+      - language: python
+        package: daytona
+        version: 1.0.0
+      - language: typescript
+        package: daytona
+        version: 1.0.0
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: true
+    logging:
+      structured_json: true
+      log_levels: [debug, info, warn, error]
+      retention_days: 30
+    tracing:
+      opentelemetry: true
+
+  features:
+    snapshots:
+      supported: true
+      max_snapshots_per_sandbox: 20
+    templates:
+      supported: true
+      custom_templates: true
+    autoscaling:
+      supported: false
+    warm_pools:
+      supported: true
+      min_warm_instances: 1

@@ -1,0 +1,925 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "OpenRuntime Protocol",
+    "version": "1.0.0",
+    "description": "Universal protocol for compute sandboxes and runtime execution",
+    "contact": {
+      "name": "OpenRuntime Community",
+      "url": "https://openruntime.io"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "name": "Local Development",
+      "url": "http://localhost:8080/rpc",
+      "description": "Local OpenRuntime server"
+    },
+    {
+      "name": "Production",
+      "url": "https://api.openruntime.io/v1/rpc",
+      "description": "Hosted OpenRuntime service"
+    }
+  ],
+  "methods": [
+    {
+      "name": "capabilities.list",
+      "summary": "List available provider capabilities",
+      "description": "Discovers available providers and their capabilities, features, pricing, and SLA information",
+      "params": [
+        {
+          "name": "filters",
+          "schema": {
+            "$ref": "#/components/schemas/CapabilityFilters"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "providers",
+        "schema": {
+          "$ref": "#/components/schemas/ProviderCapabilitiesList"
+        }
+      }
+    },
+    {
+      "name": "sandbox.create",
+      "summary": "Create a new sandbox",
+      "description": "Creates a new isolated sandbox environment with capability negotiation",
+      "params": [
+        {
+          "name": "requirements",
+          "schema": {
+            "$ref": "#/components/schemas/SandboxRequirements"
+          },
+          "required": true
+        },
+        {
+          "name": "config",
+          "schema": {
+            "$ref": "#/components/schemas/SandboxConfig"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "sandbox",
+        "schema": {
+          "$ref": "#/components/schemas/Sandbox"
+        }
+      },
+      "errors": [
+        {
+          "$ref": "#/components/errors/NoProviderAvailable"
+        },
+        {
+          "$ref": "#/components/errors/QuotaExceeded"
+        }
+      ]
+    },
+    {
+      "name": "sandbox.get",
+      "summary": "Get sandbox by ID",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "sandbox",
+        "schema": {
+          "$ref": "#/components/schemas/Sandbox"
+        }
+      }
+    },
+    {
+      "name": "sandbox.list",
+      "summary": "List all sandboxes",
+      "params": [
+        {
+          "name": "filters",
+          "schema": {
+            "$ref": "#/components/schemas/SandboxFilters"
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "sandboxes",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Sandbox"
+          }
+        }
+      }
+    },
+    {
+      "name": "sandbox.destroy",
+      "summary": "Destroy a sandbox",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "success",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "name": "sandbox.execute",
+      "summary": "Execute code in sandbox",
+      "description": "Executes code or commands in an existing sandbox",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "execution",
+          "schema": {
+            "$ref": "#/components/schemas/ExecutionRequest"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/ExecutionResult"
+        }
+      }
+    },
+    {
+      "name": "sandbox.execute.stream",
+      "summary": "Execute code with streaming output",
+      "description": "Executes code and streams output in real-time via Server-Sent Events",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "execution",
+          "schema": {
+            "$ref": "#/components/schemas/ExecutionRequest"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "stream",
+        "schema": {
+          "$ref": "#/components/schemas/ExecutionStream"
+        }
+      }
+    },
+    {
+      "name": "filesystem.read",
+      "summary": "Read file from sandbox",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "content",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "filesystem.write",
+      "summary": "Write file to sandbox",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "content",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "success",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "name": "filesystem.list",
+      "summary": "List directory contents",
+      "params": [
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "path",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "entries",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/FileEntry"
+          }
+        }
+      }
+    },
+    {
+      "name": "pool.create",
+      "summary": "Create a connection pool",
+      "description": "Creates a managed pool of sandboxes for reuse",
+      "params": [
+        {
+          "name": "config",
+          "schema": {
+            "$ref": "#/components/schemas/PoolConfig"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "pool",
+        "schema": {
+          "$ref": "#/components/schemas/Pool"
+        }
+      }
+    },
+    {
+      "name": "pool.acquire",
+      "summary": "Acquire sandbox from pool",
+      "params": [
+        {
+          "name": "pool_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "labels",
+          "schema": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "required": false
+        }
+      ],
+      "result": {
+        "name": "sandbox",
+        "schema": {
+          "$ref": "#/components/schemas/Sandbox"
+        }
+      }
+    },
+    {
+      "name": "pool.release",
+      "summary": "Release sandbox back to pool",
+      "params": [
+        {
+          "name": "pool_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "sandbox_id",
+          "schema": {
+            "type": "string"
+          },
+          "required": true
+        }
+      ],
+      "result": {
+        "name": "success",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Runtime": {
+        "type": "string",
+        "enum": ["python", "node", "bash", "ruby", "rust", "go", "java", "deno"],
+        "description": "Supported runtime environments"
+      },
+      "Region": {
+        "type": "string",
+        "enum": ["us-east-1", "us-west-2", "eu-west-1", "eu-central-1", "ap-southeast-1", "ap-northeast-1"],
+        "description": "Geographical regions"
+      },
+      "SandboxState": {
+        "type": "string",
+        "enum": ["creating", "starting", "running", "stopping", "stopped", "error"],
+        "description": "Sandbox lifecycle states"
+      },
+      "CapabilityFilters": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Required features (e.g., 'filesystem', 'gpu')"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            }
+          },
+          "max_cost_per_hour": {
+            "type": "number",
+            "description": "Maximum acceptable cost per hour in USD"
+          },
+          "min_availability_sla": {
+            "type": "number",
+            "description": "Minimum availability SLA percentage"
+          }
+        }
+      },
+      "ProviderCapabilities": {
+        "type": "object",
+        "required": ["id", "name", "features", "pricing"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique provider identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Provider display name"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "execution": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Runtime"
+                }
+              },
+              "filesystem": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["read", "write", "watch", "snapshot"]
+                }
+              },
+              "network": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["port_expose", "vpn", "egress"]
+                }
+              },
+              "terminal": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["pty", "resize", "attach"]
+                }
+              },
+              "gpu": {
+                "type": "object",
+                "properties": {
+                  "types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "memory_gb": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "max_cpu_cores": {
+                "type": "integer"
+              },
+              "max_memory_gb": {
+                "type": "number"
+              },
+              "max_disk_gb": {
+                "type": "number"
+              },
+              "max_concurrent_sandboxes": {
+                "type": "integer"
+              }
+            }
+          },
+          "pricing": {
+            "type": "object",
+            "required": ["model"],
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": ["per_second", "per_minute", "per_hour", "per_execution"]
+              },
+              "cpu_hour": {
+                "type": "number",
+                "description": "Cost per CPU core hour in USD"
+              },
+              "memory_gb_hour": {
+                "type": "number",
+                "description": "Cost per GB memory hour in USD"
+              },
+              "storage_gb_month": {
+                "type": "number",
+                "description": "Cost per GB storage month in USD"
+              },
+              "execution_base": {
+                "type": "number",
+                "description": "Base cost per execution in USD"
+              }
+            }
+          },
+          "latency_ms": {
+            "type": "integer",
+            "description": "Average cold-start latency in milliseconds"
+          },
+          "availability_sla": {
+            "type": "number",
+            "description": "Availability SLA percentage (e.g., 99.9)"
+          }
+        }
+      },
+      "ProviderCapabilitiesList": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderCapabilities"
+            }
+          }
+        }
+      },
+      "SandboxRequirements": {
+        "type": "object",
+        "properties": {
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "min_cpu_cores": {
+            "type": "number"
+          },
+          "min_memory_gb": {
+            "type": "number"
+          },
+          "min_disk_gb": {
+            "type": "number"
+          },
+          "features_required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Required features that must be available"
+          },
+          "features_optional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional features that are nice to have"
+          },
+          "constraints": {
+            "type": "object",
+            "properties": {
+              "max_cost_per_hour": {
+                "type": "number"
+              },
+              "preferred_regions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Region"
+                }
+              },
+              "min_availability_sla": {
+                "type": "number"
+              },
+              "max_cold_start_ms": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "SandboxConfig": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "description": "Pre-built template identifier (e.g., 'python:3.11-datascience')"
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Environment variables (use 'secret:name' for secret references)"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Labels for organization and pool reuse"
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "description": "Maximum execution timeout in seconds"
+          },
+          "working_dir": {
+            "type": "string",
+            "description": "Initial working directory"
+          }
+        }
+      },
+      "Sandbox": {
+        "type": "object",
+        "required": ["id", "provider", "state", "created_at"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique sandbox identifier"
+          },
+          "provider": {
+            "type": "string",
+            "description": "Provider hosting this sandbox"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SandboxState"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cost_per_hour": {
+            "type": "number",
+            "description": "Estimated cost per hour in USD"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "SandboxFilters": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "provider": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SandboxState"
+          }
+        }
+      },
+      "ExecutionRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code to execute"
+          },
+          "command": {
+            "type": "string",
+            "description": "Shell command to run"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Command arguments"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime",
+            "description": "Override runtime for this execution"
+          },
+          "timeout_seconds": {
+            "type": "integer"
+          },
+          "env": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ExecutionResult": {
+        "type": "object",
+        "required": ["exit_code", "stdout", "stderr"],
+        "properties": {
+          "exit_code": {
+            "type": "integer"
+          },
+          "stdout": {
+            "type": "string"
+          },
+          "stderr": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "description": "Execution duration in milliseconds"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "Whether output was truncated"
+          },
+          "timed_out": {
+            "type": "boolean",
+            "description": "Whether execution timed out"
+          }
+        }
+      },
+      "ExecutionStream": {
+        "type": "object",
+        "description": "Server-Sent Event stream of execution output",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["stdout", "stderr", "complete", "error"]
+          },
+          "data": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Unix timestamp in milliseconds"
+          },
+          "exit_code": {
+            "type": "integer",
+            "description": "Only present in 'complete' events"
+          }
+        }
+      },
+      "FileEntry": {
+        "type": "object",
+        "required": ["name", "path", "is_directory"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "is_directory": {
+            "type": "boolean"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "modified_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PoolConfig": {
+        "type": "object",
+        "required": ["name", "template"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique pool identifier"
+          },
+          "min_idle": {
+            "type": "integer",
+            "description": "Minimum idle sandboxes to maintain",
+            "default": 0
+          },
+          "max_total": {
+            "type": "integer",
+            "description": "Maximum total sandboxes in pool",
+            "default": 10
+          },
+          "idle_timeout_seconds": {
+            "type": "integer",
+            "description": "Seconds before idle sandbox is destroyed",
+            "default": 600
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "description": "Maximum sandbox lifetime in seconds",
+            "default": 3600
+          },
+          "reuse_strategy": {
+            "type": "string",
+            "enum": ["label_match", "any", "fifo", "lifo"],
+            "description": "Strategy for reusing sandboxes",
+            "default": "label_match"
+          },
+          "eviction_policy": {
+            "type": "string",
+            "enum": ["lru", "lfu", "fifo"],
+            "description": "Eviction policy when pool is full",
+            "default": "lru"
+          },
+          "template": {
+            "$ref": "#/components/schemas/SandboxRequirements",
+            "description": "Template for creating pool sandboxes"
+          }
+        }
+      },
+      "Pool": {
+        "type": "object",
+        "required": ["id", "name", "config"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/PoolConfig"
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "total_sandboxes": {
+                "type": "integer"
+              },
+              "idle_sandboxes": {
+                "type": "integer"
+              },
+              "busy_sandboxes": {
+                "type": "integer"
+              },
+              "total_created": {
+                "type": "integer"
+              },
+              "total_reused": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "errors": {
+      "NoProviderAvailable": {
+        "code": -32001,
+        "message": "No provider available matching requirements",
+        "data": {
+          "type": "object",
+          "properties": {
+            "requirements": {
+              "$ref": "#/components/schemas/SandboxRequirements"
+            },
+            "attempted_providers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "QuotaExceeded": {
+        "code": -32002,
+        "message": "Resource quota exceeded",
+        "data": {
+          "type": "object",
+          "properties": {
+            "quota_type": {
+              "type": "string",
+              "enum": ["sandboxes", "cpu", "memory", "cost"]
+            },
+            "limit": {
+              "type": "number"
+            },
+            "current": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "SandboxNotFound": {
+        "code": -32003,
+        "message": "Sandbox not found",
+        "data": {
+          "type": "object",
+          "properties": {
+            "sandbox_id": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ExecutionFailed": {
+        "code": -32004,
+        "message": "Execution failed",
+        "data": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string"
+            },
+            "stderr": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

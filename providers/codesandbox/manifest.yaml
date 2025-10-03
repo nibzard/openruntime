@@ -1,0 +1,138 @@
+# CodeSandbox Provider Manifest
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: codesandbox
+  displayName: CodeSandbox
+  version: 1.0.0
+  description: Online code editor and prototyping tool with sandbox environments
+  website: https://codesandbox.io
+  documentation: https://codesandbox.io/docs
+  contact:
+    email: hello@codesandbox.io
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - node
+        - python
+        - bash
+      streaming: false
+      timeout_max: 3600  # 1 hour
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+        - watch  # VSCode-like file watching
+      max_size_gb: 20
+      persistent: true  # Project persistence
+
+    terminal:
+      pty: true
+      resize: true
+      protocols:
+        - websocket
+
+    network:
+      port_expose: true
+      vpn: false
+      egress: true
+      bandwidth_mbps: 1000
+
+    compute:
+      cpu:
+        min_cores: 0.5
+        max_cores: 4
+        architecture: [x86_64]
+      memory:
+        min_gb: 0.512
+        max_gb: 8
+      disk:
+        min_gb: 1
+        max_gb: 20
+        type: [ssd]
+      gpu:
+        available: false
+
+  pricing:
+    model: per_hour
+    currency: USD
+    rates:
+      cpu_core_hour: 0.03
+      memory_gb_hour: 0.004
+      storage_gb_month: 0.05
+    free_tier:
+      cpu_hours_per_month: 20
+      storage_gb: 5
+      executions_per_month: 500
+
+  sla:
+    availability: 99.0
+    latency:
+      cold_start_p50: 1500
+      cold_start_p99: 5000
+      warm_start_p50: 50
+      warm_start_p99: 200
+    support:
+      response_time_hours: 48
+      channels: [email, discord, community]
+
+  regions:
+    - us-east-1
+    - eu-west-1
+
+  compliance:
+    certifications: []
+    data_residency: false
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 20  # Free tier limit
+    max_total_cpu_cores: 16
+    max_total_memory_gb: 32
+    rate_limits:
+      requests_per_minute: 60
+      sandboxes_created_per_hour: 50
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://codesandbox.io/api
+      api_version: v1
+    sdks:
+      - language: typescript
+        package: '@codesandbox/sdk'
+        version: 1.0.0
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: false
+    logging:
+      structured_json: true
+      log_levels: [info, warn, error]
+      retention_days: 7
+    tracing:
+      opentelemetry: false
+
+  features:
+    snapshots:
+      supported: true
+      max_snapshots_per_sandbox: 10
+    templates:
+      supported: true
+      custom_templates: true
+    autoscaling:
+      supported: false
+    warm_pools:
+      supported: false

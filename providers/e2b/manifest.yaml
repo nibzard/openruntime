@@ -1,0 +1,147 @@
+# E2B Provider Manifest Example
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: e2b
+  displayName: E2B Code Interpreter
+  version: 2.0.0
+  description: Secure cloud sandboxes for AI code execution
+  website: https://e2b.dev
+  documentation: https://e2b.dev/docs
+  contact:
+    email: support@e2b.dev
+    slack: https://e2b.dev/slack
+    discord: https://e2b.dev/discord
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - python
+        - node
+        - bash
+      streaming: true
+      timeout_max: 3600
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+        - watch
+        - snapshot
+      max_size_gb: 100
+      persistent: true
+
+    terminal:
+      pty: true
+      resize: true
+      protocols:
+        - websocket
+
+    network:
+      port_expose: true
+      vpn: false
+      egress: true
+      bandwidth_mbps: 1000
+
+    compute:
+      cpu:
+        min_cores: 0.5
+        max_cores: 32
+        architecture: [x86_64]
+      memory:
+        min_gb: 0.5
+        max_gb: 128
+      disk:
+        min_gb: 1
+        max_gb: 100
+        type: [ssd]
+      gpu:
+        available: false
+
+  pricing:
+    model: per_second
+    currency: USD
+    rates:
+      cpu_core_hour: 0.05
+      memory_gb_hour: 0.01
+      storage_gb_month: 0.10
+      execution_base: 0.0001
+    free_tier:
+      cpu_hours_per_month: 100
+      executions_per_month: 10000
+      storage_gb: 5
+
+  sla:
+    availability: 99.9
+    latency:
+      cold_start_p50: 50
+      cold_start_p99: 200
+      warm_start_p50: 5
+      warm_start_p99: 20
+    support:
+      response_time_hours: 24
+      channels: [email, slack, discord]
+
+  regions:
+    - us-east-1
+    - eu-west-1
+
+  compliance:
+    certifications:
+      - SOC2
+    data_residency: true
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 50
+    max_total_cpu_cores: 100
+    max_total_memory_gb: 256
+    rate_limits:
+      requests_per_minute: 100
+      sandboxes_created_per_hour: 200
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://api.e2b.dev
+      api_version: v1
+    sdks:
+      - language: python
+        package: e2b
+        version: 1.0.0
+      - language: typescript
+        package: e2b
+        version: 1.0.0
+
+  observability:
+    metrics:
+      prometheus: true
+      opentelemetry: true
+    logging:
+      structured_json: true
+      log_levels: [debug, info, warn, error]
+      retention_days: 30
+    tracing:
+      opentelemetry: true
+
+  features:
+    snapshots:
+      supported: true
+      max_snapshots_per_sandbox: 10
+    templates:
+      supported: true
+      custom_templates: true
+    autoscaling:
+      supported: false
+    warm_pools:
+      supported: true
+      min_warm_instances: 2

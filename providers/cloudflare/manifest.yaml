@@ -1,0 +1,136 @@
+# Cloudflare Workers Provider Manifest
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: cloudflare
+  displayName: Cloudflare Workers
+  version: 1.0.0
+  description: Edge compute platform for ultra-low latency execution
+  website: https://workers.cloudflare.com
+  documentation: https://developers.cloudflare.com/workers
+  contact:
+    email: workers@cloudflare.com
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - node  # V8 JavaScript
+        - bash
+      streaming: true  # SSE streaming support
+      timeout_max: 900  # 15 minutes (with Durable Objects)
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+      max_size_gb: 1  # Limited by Workers KV / Durable Objects
+      persistent: true  # Via KV/DO
+
+    terminal:
+      pty: false  # Limited terminal support
+      resize: false
+      protocols:
+        - http
+
+    network:
+      port_expose: true  # Via Workers URL
+      vpn: false
+      egress: true
+      bandwidth_mbps: 10000  # Cloudflare's global network
+
+    compute:
+      cpu:
+        min_cores: 0.01
+        max_cores: 1  # Single-threaded V8 isolates
+        architecture: [x86_64]
+      memory:
+        min_gb: 0.128
+        max_gb: 0.128  # 128MB per worker
+      disk:
+        min_gb: 0.001
+        max_gb: 1
+        type: [kv]  # Workers KV storage
+      gpu:
+        available: false
+
+  pricing:
+    model: per_execution
+    currency: USD
+    rates:
+      execution_base: 0.00000005  # $0.50 per million requests
+      cpu_ms: 0.00000002  # $0.02 per million CPU milliseconds
+      egress_gb: 0.0  # Free egress
+    free_tier:
+      executions_per_month: 100000
+      cpu_ms_per_month: 10000000
+
+  sla:
+    availability: 99.99  # Very high availability
+    latency:
+      cold_start_p50: 5    # Extremely fast cold starts
+      cold_start_p99: 20
+      warm_start_p50: 1    # Sub-millisecond warm starts
+      warm_start_p99: 5
+    support:
+      response_time_hours: 24
+      channels: [email, discord, community]
+
+  regions:
+    - global  # 300+ edge locations worldwide
+
+  compliance:
+    certifications:
+      - SOC2
+      - ISO27001
+      - PCI-DSS
+    data_residency: true  # Regional data locality
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 1000  # High concurrency
+    max_total_cpu_cores: 1000  # Effectively unlimited at edge
+    max_total_memory_gb: 128
+    rate_limits:
+      requests_per_minute: 600  # Per zone
+      sandboxes_created_per_hour: 10000
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://api.cloudflare.com/client/v4
+      api_version: v4
+    sdks:
+      - language: typescript
+        package: '@cloudflare/workers-types'
+        version: 4.0.0
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: false
+      custom_endpoint: https://dash.cloudflare.com/analytics
+    logging:
+      structured_json: true
+      log_levels: [info, warn, error]
+      retention_days: 3  # Limited retention on free tier
+    tracing:
+      opentelemetry: false
+
+  features:
+    snapshots:
+      supported: false
+    templates:
+      supported: true
+      custom_templates: true
+    autoscaling:
+      supported: true
+      min_instances: 0
+      max_instances: 1000000  # Unlimited scaling at edge
+    warm_pools:
+      supported: false  # Always warm (edge isolation)

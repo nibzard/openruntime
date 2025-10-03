@@ -1,0 +1,153 @@
+# Modal Provider Manifest
+
+apiVersion: openruntime.io/v1
+kind: ProviderManifest
+
+metadata:
+  name: modal
+  displayName: Modal
+  version: 1.0.0
+  description: Serverless container platform for compute-intensive workloads
+  website: https://modal.com
+  documentation: https://modal.com/docs
+  contact:
+    email: support@modal.com
+
+spec:
+  capabilities:
+    execution:
+      runtimes:
+        - python
+        - node
+        - bash
+      streaming: false  # Simulated streaming via chunking
+      timeout_max: 86400  # 24 hours
+      background_jobs: true
+
+    filesystem:
+      operations:
+        - read
+        - write
+        - mkdir
+        - list
+        - remove
+      max_size_gb: 500  # Large storage for ML workloads
+      persistent: true
+
+    terminal:
+      pty: true
+      resize: false
+      protocols:
+        - exec  # Modal uses exec API
+
+    network:
+      port_expose: true
+      vpn: false
+      egress: true
+      bandwidth_mbps: 10000  # Very high bandwidth
+
+    compute:
+      cpu:
+        min_cores: 0.1
+        max_cores: 96
+        architecture: [x86_64, arm64]
+      memory:
+        min_gb: 0.128
+        max_gb: 768  # Up to 768GB for large workloads
+      disk:
+        min_gb: 1
+        max_gb: 500
+        type: [ssd]
+      gpu:
+        available: true
+        types:
+          - nvidia-t4
+          - nvidia-a10g
+          - nvidia-a100-40gb
+          - nvidia-a100-80gb
+          - nvidia-h100
+        min_memory_gb: 16
+        max_memory_gb: 80
+
+  pricing:
+    model: per_second
+    currency: USD
+    rates:
+      cpu_core_hour: 0.06  # Higher for on-demand
+      memory_gb_hour: 0.0075
+      storage_gb_month: 0.15
+      gpu_hour: 1.10  # T4, varies by GPU type
+      egress_gb: 0.12
+    free_tier:
+      cpu_hours_per_month: 30
+      storage_gb: 10
+
+  sla:
+    availability: 99.5
+    latency:
+      cold_start_p50: 2000  # Slower cold starts for container init
+      cold_start_p99: 8000
+      warm_start_p50: 50
+      warm_start_p99: 200
+    support:
+      response_time_hours: 24
+      channels: [email, discord]
+
+  regions:
+    - us-east-1
+    - us-west-2
+
+  compliance:
+    certifications:
+      - SOC2
+    data_residency: false
+    encryption_at_rest: true
+    encryption_in_transit: true
+
+  limits:
+    max_concurrent_sandboxes: 100
+    max_total_cpu_cores: 500
+    max_total_memory_gb: 2048
+    rate_limits:
+      requests_per_minute: 300
+      sandboxes_created_per_hour: 500
+
+  integration:
+    auth:
+      type: api_key
+    endpoint:
+      base_url: https://api.modal.com
+      api_version: v1
+    sdks:
+      - language: python
+        package: modal
+        version: 0.63.0
+      - language: typescript
+        package: modal
+        version: 0.1.0-alpha
+
+  observability:
+    metrics:
+      prometheus: false
+      opentelemetry: false
+      custom_endpoint: https://modal.com/logs
+    logging:
+      structured_json: true
+      log_levels: [info, warn, error]
+      retention_days: 7
+    tracing:
+      opentelemetry: false
+
+  features:
+    snapshots:
+      supported: true
+      max_snapshots_per_sandbox: 50
+    templates:
+      supported: true
+      custom_templates: true
+    autoscaling:
+      supported: true
+      min_instances: 0
+      max_instances: 1000
+    warm_pools:
+      supported: false
